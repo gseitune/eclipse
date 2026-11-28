@@ -391,8 +391,10 @@ export async function createEtapa(input: CreateEtapaInput, _opts?: { rng?: () =>
     date = parsed;
   }
 
-  const groups = distributeTeams(teamNames, _opts?.rng);
   const bracketFormat = input.bracketFormat ?? "STANDARD" as "STANDARD" | "REPECHAJE" | "CUARTOS";
+  // The bracket format decides how many zones the etapa gets: CUARTOS always
+  // runs three, so nine teams (3/3/3) are enough to fill its quarterfinals.
+  const groups = distributeTeams(teamNames, _opts?.rng, bracketFormat);
   // Validate REPECHAJE: requires exactly 2 zones and <= 10 teams.
   if (bracketFormat === "REPECHAJE") {
     const zoneCount = groups.length;
@@ -404,7 +406,7 @@ export async function createEtapa(input: CreateEtapaInput, _opts?: { rng?: () =>
       );
     }
   }
-  // Validate CUARTOS: requires exactly 3 zones and 11–12 teams.
+  // Validate CUARTOS: requires exactly 3 zones and 9–12 teams.
   if (bracketFormat === "CUARTOS") {
     const zoneCount = groups.length;
     if (zoneCount !== 3) {
@@ -414,9 +416,9 @@ export async function createEtapa(input: CreateEtapaInput, _opts?: { rng?: () =>
         "cuartos_three_zones_only",
       );
     }
-    if (teamNames.length < 11 || teamNames.length > 12) {
+    if (teamNames.length < 9 || teamNames.length > 12) {
       throw new BackError(
-        `CUARTOS requires 11-12 teams, got ${teamNames.length}.`,
+        `CUARTOS requires 9-12 teams, got ${teamNames.length}.`,
         400,
         "cuartos_team_count",
       );
@@ -846,7 +848,17 @@ export async function generateZones(etapaId?: string | null): Promise<Record<str
   if (teams.length < 6) {
     throw new BackError("Need at least 6 teams to arm zones.", 400);
   }
-  const mapping = regenerateZones(teams.map((t) => t.id));
+  // Re-arming must keep the etapa's zone count: a 9-team CUARTOS etapa lives
+  // on three zones, and redistributing it as two would orphan the bracket.
+  const etapa = await prisma.etapa.findUnique({
+    where: { id },
+    select: { bracketFormat: true },
+  });
+  const mapping = regenerateZones(
+    teams.map((t) => t.id),
+    Math.random,
+    etapa?.bracketFormat ?? "STANDARD",
+  );
   await prisma.$transaction(
     teams.map((t) =>
       prisma.team.update({

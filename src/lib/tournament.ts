@@ -4,6 +4,9 @@
  * - Minimum 6 teams to run a tournament.
  * - 6–10 teams  -> 2 zones.
  * - >10 teams   -> 3 zones.
+ * - CUARTOS always runs 3 zones: its quarterfinal bracket needs three
+ *   champions, three runners-up, the best third and the repechaje winner, so
+ *   9 teams (3/3/3) are enough to fill it.
  * - Sizes are BALANCED (max difference 1): 11 teams / 3 zones -> 4/4/3,
  *   13 -> 5/4/4. When the split is uneven, randomly chosen zone(s) carry
  *   the extra team(s).
@@ -14,17 +17,32 @@ export const MAX_TEAMS_TWO_GROUPS = 10;
 
 export type GroupId = "A" | "B" | "C";
 
+/** Bracket formats that change how the zones are carved (see groupCountFor). */
+export type ZoneFormat = "STANDARD" | "REPECHAJE" | "CUARTOS";
+
 export interface TeamGroup {
   group: GroupId;
   teams: string[];
 }
 
-export function groupCountFor(teamCount: number): 2 | 3 {
+/**
+ * Zones a team count needs under a given bracket format.
+ *
+ * CUARTOS always runs three zones: its bracket consumes the three champions,
+ * the three runners-up, the best third and the repechaje winner, so nine teams
+ * (3/3/3) are the minimum that can feed a quarterfinal. Every other format
+ * keeps the historical split: 6–10 teams -> 2 zones, more -> 3.
+ */
+export function groupCountFor(
+  teamCount: number,
+  bracketFormat: ZoneFormat = "STANDARD",
+): 2 | 3 {
   if (!Number.isInteger(teamCount) || teamCount < MIN_TEAMS) {
     throw new Error(
       `Tournament requires at least ${MIN_TEAMS} teams, got ${teamCount}.`,
     );
   }
+  if (bracketFormat === "CUARTOS") return 3;
   return teamCount <= MAX_TEAMS_TWO_GROUPS ? 2 : 3;
 }
 
@@ -36,9 +54,10 @@ export function groupCountFor(teamCount: number): 2 | 3 {
 export function distributeTeams(
   teamNames: readonly string[],
   rng: () => number = Math.random,
+  bracketFormat: ZoneFormat = "STANDARD",
 ): TeamGroup[] {
   const count = teamNames.length;
-  const groupCount = groupCountFor(count);
+  const groupCount = groupCountFor(count, bracketFormat);
   const groupIds: GroupId[] =
     groupCount === 2 ? ["A", "B"] : ["A", "B", "C"];
 

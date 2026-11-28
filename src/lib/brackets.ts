@@ -348,7 +348,7 @@ export function selectBestThird(
   };
 }
 
-/** Build CUARTOS bracket pairings for a 3-zone tournament (11–12 teams). */
+/** Build CUARTOS bracket pairings for a 3-zone tournament (9–12 teams). */
 export function buildCuartosBrackets(
   standings: StandingsByZone,
   options: BuildBracketsOptions = {},
@@ -361,8 +361,8 @@ export function buildCuartosBrackets(
   }
 
   const totalTeams = zones.reduce((acc, z) => acc + (standings[z]?.length ?? 0), 0);
-  if (totalTeams < 11 || totalTeams > 12) {
-    return { pairings: [], missing: [`CUARTOS needs 11-12 teams, got ${totalTeams}`] };
+  if (totalTeams < 9 || totalTeams > 12) {
+    return { pairings: [], missing: [`CUARTOS needs 9-12 teams, got ${totalTeams}`] };
   }
 
   const a1 = standings.A?.[0];

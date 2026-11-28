@@ -113,7 +113,7 @@ Hay tres formatos. La cantidad de equipos limita cuáles se pueden usar.
 | --- | --- | --- | --- | --- |
 | A — Dos zonas + semifinales | 6 a 10 | 2 | 6 a 20 | 10 a 24 |
 | B — Dos zonas + repechaje | 6 a 10 | 2 | 6 a 20 | 12 a 26 |
-| C — Tres zonas + cuartos | **solo 11 o 12** | 3 | 15 o 18 | 24 o 27 |
+| C — Tres zonas + cuartos | **9 a 12** | 3 | 9 a 18 | 18 a 27 |
 
 > Los "partidos en total" incluyen zona, repechaje, cuartos, semifinales, bronce y final.
 > Con 20 minutos por partido, 27 partidos son más de 9 horas de cancha.
@@ -158,7 +158,7 @@ Hay tres formatos. La cantidad de equipos limita cuáles se pueden usar.
 
 - [ ] Elegido
 
-- Zonas: 3. Solo con **11 o 12 equipos** (reparto 4/4/3 o 4/4/4).
+- Zonas: 3. Con **9 a 12 equipos** (reparto mínimo 3/3/3; con 11 o 12, 4/4/3 o 4/4/4).
 - Todos contra todos.
 - Clasifican los **1° y 2° de cada zona** (6 equipos), el **mejor tercero** y el **ganador
   del repechaje de terceros**. Total: 8.
@@ -377,7 +377,7 @@ Cuando hay tres zonas y el formato es de semifinales, clasifican los tres primer
 > segundos empatan, juegan un partido desempate y el ganador clasifica. Si los tres quedan
 > empatados, la organización define cuál clasifica.
 
-> `[OJO]` Si tu formato es "tres zonas + cuartos" (11 o 12 equipos), el mejor segundo **no
+> `[OJO]` Si tu formato es "tres zonas + cuartos" (9 a 12 equipos), el mejor segundo **no
 > existe**: en su lugar se usa el mejor tercero.
 
 ---

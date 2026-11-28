@@ -101,7 +101,7 @@ Hay tres formatos. La cantidad de equipos limita cuáles se pueden usar.
 | --- | --- | --- | --- |
 | Dos zonas + semifinales | 6 a 10 | 2 | 10 a 24 |
 | Dos zonas + repechaje | 6 a 10 | 2 | 12 a 26 |
-| Tres zonas + cuartos | 11 o 12 | 3 | 24 o 27 |
+| Tres zonas + cuartos | 9 a 12 | 3 | 18 a 27 |
 
 Los totales incluyen zona, repechaje, cuartos, semifinales, bronce y final. Con 20 minutos por
 partido, 27 partidos son más de 9 horas de cancha.
@@ -124,6 +124,7 @@ partido, 27 partidos son más de 9 horas de cancha.
 
 ### Tres zonas + cuartos
 
+- Zonas: 3. Con 9 equipos se reparte 3/3/3; con 10, 4/3/3; con 11 o 12, 4/4/3 o 4/4/4.
 - Clasifican los dos primeros de cada zona (6 equipos), el mejor tercero y el ganador del
   repechaje entre los otros dos terceros. Total: 8.
 - Cuartos de final:

@@ -40,6 +40,37 @@ describe("groupCountFor", () => {
   });
 });
 
+describe("groupCountFor with a bracket format", () => {
+  it("forces three zones for CUARTOS even with 9 or 10 teams", () => {
+    assert.equal(groupCountFor(9, "CUARTOS"), 3);
+    assert.equal(groupCountFor(10, "CUARTOS"), 3);
+    assert.equal(groupCountFor(12, "CUARTOS"), 3);
+  });
+
+  it("keeps the historical split for the other formats", () => {
+    assert.equal(groupCountFor(9, "STANDARD"), 2);
+    assert.equal(groupCountFor(10, "REPECHAJE"), 2);
+    assert.equal(groupCountFor(11, "STANDARD"), 3);
+  });
+});
+
+describe("distributeTeams with a bracket format", () => {
+  it("splits 9 teams into three zones of three for CUARTOS", () => {
+    const groups = distributeTeams(names(9), alwaysZero, "CUARTOS");
+    assert.equal(groups.length, 3);
+    assert.deepEqual(sizes(groups), [3, 3, 3]);
+    assert.deepEqual(allTeams(groups).sort(), names(9).sort());
+  });
+
+  it("splits 10 teams into 4/3/3 for CUARTOS", () => {
+    assert.deepEqual(sizes(distributeTeams(names(10), alwaysZero, "CUARTOS")).sort(), [3, 3, 4]);
+  });
+
+  it("keeps 9 teams in two zones when the format is not CUARTOS", () => {
+    assert.deepEqual(sizes(distributeTeams(names(9), alwaysZero)).sort(), [4, 5]);
+  });
+});
+
 describe("distributeTeams", () => {
   it("throws below the minimum team count", () => {
     assert.throws(() => distributeTeams(names(5)), /at least 6 teams/);

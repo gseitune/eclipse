@@ -1,4 +1,4 @@
-import { distributeTeams, type GroupId } from "./tournament";
+import { distributeTeams, type GroupId, type ZoneFormat } from "./tournament";
 
 /**
  * Zoning operations (ARMADO DE ZONAS + AJUSTE MANUAL).
@@ -58,13 +58,14 @@ export function swapZone(
 export function regenerateZones(
   teamIds: readonly string[],
   rng: () => number = Math.random,
+  bracketFormat: ZoneFormat = "STANDARD",
 ): Record<string, GroupId> {
   const shuffled = [...teamIds];
   for (let i = shuffled.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
-  const groups = distributeTeams(shuffled, rng);
+  const groups = distributeTeams(shuffled, rng, bracketFormat);
   const mapping: Record<string, GroupId> = {};
   for (const group of groups) {
     for (const teamId of group.teams) mapping[teamId] = group.group;

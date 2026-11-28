@@ -53,7 +53,7 @@ Reglas de armado:
   mejor segundo y B1 vs C1. Después final y partido por el tercer puesto.
 - **Repechaje** (2 zonas): A2 vs B3 y B2 vs A3; los que ganan cruzan con los
   primeros de cada zona.
-- **Cuartos** (3 zonas, 11 o 12 equipos): clasifican los tres primeros de cada
+- **Cuartos** (3 zonas, 9 a 12 equipos): clasifican los dos primeros de cada
   zona, el mejor tercero y el ganador del repechaje entre los otros dos terceros.
   Siembra 1 vs 8, 2 vs 7, 3 vs 6, 4 vs 5.
 - El **mejor tercero** se compara solo contra los dos primeros de su zona:

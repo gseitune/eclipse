@@ -244,14 +244,35 @@ describe("buildCuartosBrackets", () => {
     assert.deepEqual(missing, [`CUARTOS needs 3 zones, got 2`]);
   });
 
-  it("reports missing when team count is out of range", () => {
+  it("9 teams (3/3/3): the repechaje plays the two thirds that do not advance", () => {
     const standings = {
-      A: [row("a1", A, 4), row("a2", A, 3), row("a3", A, 2), row("a4", A, 1)],
-      B: [row("b1", B, 4), row("b2", B, 3), row("b3", B, 2), row("b4", B, 1)],
-      C: [row("c1", C, 4), row("c2", C, 3)],
+      A: [row("a1", A, 2, 4), row("a2", A, 1, 1), row("a3", A, 0, -5)],
+      B: [row("b1", B, 2, 3), row("b2", B, 1, 0), row("b3", B, 0, -3)],
+      C: [row("c1", C, 2, 2), row("c2", C, 1, -1), row("c3", C, 0, -4)],
+    };
+    standings.A[2].bestThirdStats = { won: 0, pointsFor: 40, pointsAgainst: 44, needsScores: false };
+    standings.B[2].bestThirdStats = { won: 0, pointsFor: 38, pointsAgainst: 44, needsScores: false };
+    standings.C[2].bestThirdStats = { won: 0, pointsFor: 36, pointsAgainst: 44, needsScores: false };
+    const { pairings, missing } = buildCuartosBrackets(standings);
+    assert.deepEqual(missing, []);
+    assert.deepEqual(pairings, [
+      { stage: "REPECHAJE_1", teamAId: "b3", teamBId: "c3" },
+      { stage: "CUARTOS_1", teamAId: "a1", teamBId: null },
+      { stage: "CUARTOS_2", teamAId: "b1", teamBId: "a3" },
+      { stage: "CUARTOS_3", teamAId: "a2", teamBId: "b2" },
+      { stage: "CUARTOS_4", teamAId: "c1", teamBId: "c2" },
+    ]);
+  });
+
+  it("reports missing below 9 teams even with three zones", () => {
+    const standings = {
+      A: [row("a1", A, 2), row("a2", A, 1), row("a3", A, 0)],
+      B: [row("b1", B, 2), row("b2", B, 1), row("b3", B, 0)],
+      C: [row("c1", C, 2), row("c2", C, 1)],
     };
     const { pairings, missing } = buildCuartosBrackets(standings);
-    assert.ok(missing.length > 0);
+    assert.deepEqual(pairings, []);
+    assert.deepEqual(missing, ["CUARTOS needs 9-12 teams, got 8"]);
   });
 });
 

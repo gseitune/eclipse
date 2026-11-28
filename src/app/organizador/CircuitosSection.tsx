@@ -87,22 +87,28 @@ export function CircuitosSection({
 
   // The valid bracket formats depend on the team count: 6-10 teams split into
   // 2 zones (direct semis or repechaje); 11-12 split into 3 zones (direct semis
-  // or quarterfinals). Nothing else is offered, so no invalid combination can
-  // be picked and then rejected by the back.
-  const threeZones = equipos.length >= 11;
-  const validFormats: BracketFormat[] = threeZones
+  // or quarterfinals). CUARTOS always runs 3 zones, so it is also offered from
+  // 9 teams up (3/3/3 is the minimum that fills a quarterfinal bracket).
+  // Nothing else is offered, so no invalid combination can be picked and then
+  // rejected by the back.
+  const threeZonesByDefault = equipos.length >= 11;
+  const validFormats: BracketFormat[] = threeZonesByDefault
     ? ["STANDARD", "CUARTOS"]
-    : ["STANDARD", "REPECHAJE"];
+    : equipos.length >= 9
+      ? ["STANDARD", "REPECHAJE", "CUARTOS"]
+      : ["STANDARD", "REPECHAJE"];
   // Derived instead of synced in an effect: a format that stops being valid
   // falls back to direct semis on its own when the team count changes.
   const effectiveFormato: BracketFormat = validFormats.includes(formato)
     ? formato
     : "STANDARD";
+  // The chosen format decides the zones, not only the team count.
+  const threeZones = threeZonesByDefault || effectiveFormato === "CUARTOS";
 
   function formatLabel(value: BracketFormat): string {
     if (value === "REPECHAJE") return "Con repechaje (2.º y 3.º juegan su pase)";
-    if (value === "CUARTOS") return "Cuartos de final (clasifican 8)";
-    return threeZones
+    if (value === "CUARTOS") return "Cuartos de final (3 zonas, clasifican 8)";
+    return threeZonesByDefault
       ? "Semifinales directas: tres primeros + mejor segundo"
       : "Semifinales directas: 1.º y 2.º de cada zona";
   }
