@@ -21,6 +21,11 @@ export const PLAYER_ALIASES: Readonly<Record<string, string>> = {
   gonza: "Gonza",
   gaso: "Gastón",
   gaston: "Gastón",
+  // Variants confirmed by Andi's 2026 annual-ranking sheets (the ranking
+  // criterion): the same person was loaded with two names in different etapas.
+  santy: "Santi",
+  alexander: "Alex",
+  yuli: "Yuliano",
 };
 
 /**

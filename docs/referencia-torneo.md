@@ -22,8 +22,8 @@ de etapas. La numeración reinicia cada temporada.
 - Nombres de equipo y de jugador: hasta 60 caracteres.
 - Los nombres de equipo son únicos. Si se carga uno repetido, el sistema conserva el primero.
 - Algunos apodos se unifican solos: "Seba", "Sebi" y "Sebita" son la misma persona; también
-  "Gon", "Gonz" y "Gonza"; y "Gaso" con "Gastón". Cualquier otro nombre parecido se toma como
-  una persona distinta.
+  "Gon", "Gonz" y "Gonza"; "Gaso" con "Gastón"; "Santy" con "Santi"; "Alexander" con "Alex"; y
+  "Yuli" con "Yuliano". Cualquier otro nombre parecido se toma como una persona distinta.
 - El plantel se congela al cargarse: no se modifica dentro de la etapa.
 
 ## Zonas

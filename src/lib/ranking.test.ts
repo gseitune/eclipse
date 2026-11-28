@@ -351,6 +351,46 @@ describe("aggregateRankedPlayers", () => {
     assert.equal(female[0].points, 180, "Roxi accumulates across etapas");
   });
 
+  it("sums the 2026 variants confirmed by Andi's sheets (Santy/Santi, Alex/Alexander, Yuli/Yuliano)", () => {
+    const etapas = [
+      etapaPositions("e1", "Etapa 1", 1, [
+        { teamId: "tA1", position: 4, maleName: "Santy", femaleName: null },
+        { teamId: "tA2", position: 5, maleName: "Alex", femaleName: null },
+        { teamId: "tA3", position: 7, maleName: "Yuli", femaleName: null },
+      ]),
+      etapaPositions("e2", "Etapa 2", 2, [
+        { teamId: "tB1", position: 2, maleName: "Santi", femaleName: null },
+        { teamId: "tB2", position: 6, maleName: "Alexander", femaleName: null },
+        { teamId: "tB3", position: 7, maleName: "Yuliano", femaleName: null },
+      ]),
+    ];
+    const { male } = aggregateRankedPlayers(etapas);
+
+    assert.equal(male.length, 3, "each confirmed pair opens a single entry");
+    const santi = male.find((p) => p.name === "Santi");
+    const alex = male.find((p) => p.name === "Alex");
+    const yuliano = male.find((p) => p.name === "Yuliano");
+    assert.ok(santi && alex && yuliano, "the canonical names are the ones displayed");
+    assert.equal(santi!.points, 50 + 80, "Santy + Santi accumulate");
+    assert.equal(santi!.appearances, 2);
+    assert.equal(alex!.points, 40 + 40, "Alex + Alexander accumulate");
+    assert.equal(alex!.appearances, 2);
+    assert.equal(yuliano!.points, 30 + 30, "Yuli + Yuliano accumulate");
+    assert.equal(yuliano!.appearances, 2);
+  });
+
+  it("keeps near-identical names that are different people apart (Gise/Giselle, Seba/Seba B)", () => {
+    const etapas = [
+      etapaPositions("e1", "Etapa 1", 1, [
+        { teamId: "tA1", position: 4, maleName: "Seba", femaleName: "Gise" },
+        { teamId: "tA2", position: 9, maleName: "Seba B", femaleName: "Giselle" },
+      ]),
+    ];
+    const { female, male } = aggregateRankedPlayers(etapas);
+    assert.deepEqual(male.map((p) => p.name).sort(), ["Seba", "Seba B"]);
+    assert.deepEqual(female.map((p) => p.name).sort(), ["Gise", "Giselle"]);
+  });
+
   it("does not merge similar-but-different players (Cami vs Cami C)", () => {
     const etapas = [
       etapaPositions("e1", "Etapa 1", 1, [

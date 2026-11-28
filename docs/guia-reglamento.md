@@ -96,8 +96,8 @@ equipo sin los dos nombres.
 - Los nombres de equipo **no pueden repetirse**. Si se cargan dos iguales, el sistema
   descarta el segundo sin avisar, y la etapa puede quedar con menos equipos de los esperados.
 - El sistema unifica **solo alias confirmados** de jugadores: "Seba", "Sebi" y "Sebita" son
-  la misma persona; "Gon", "Gonz" y "Gonza"; "Gaso" y "Gastón". Cualquier otro nombre parecido
-  se toma como una persona distinta.
+  la misma persona; "Gon", "Gonz" y "Gonza"; "Gaso" y "Gastón"; "Santy" y "Santi"; "Alexander"
+  y "Alex"; "Yuli" y "Yuliano". Cualquier otro nombre parecido se toma como una persona distinta.
 
 **Texto sugerido:**
 > Los nombres de equipo son únicos dentro de la etapa. Los nombres de jugadores se registran
