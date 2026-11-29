@@ -6,10 +6,12 @@
  * - >10 teams   -> 3 zones.
  * - CUARTOS always runs 3 zones: its quarterfinal bracket needs three
  *   champions, three runners-up, the best third and the repechaje winner, so
- *   9 teams (3/3/3) are enough to fill it.
+ *   9 teams (3/3/3) are enough to fill it and up to 15 still fit (zones of
+ *   five). More teams only make the group phase longer: the bracket is the
+ *   same rule at 9 and at 15.
  * - Sizes are BALANCED (max difference 1): 11 teams / 3 zones -> 4/4/3,
- *   13 -> 5/4/4. When the split is uneven, randomly chosen zone(s) carry
- *   the extra team(s).
+ *   13 -> 5/4/4, 14 -> 5/5/4, 15 -> 5/5/5. When the split is uneven, randomly
+ *   chosen zone(s) carry the extra team(s).
  */
 
 export const MIN_TEAMS = 6;

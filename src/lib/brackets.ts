@@ -348,7 +348,10 @@ export function selectBestThird(
   };
 }
 
-/** Build CUARTOS bracket pairings for a 3-zone tournament (9–12 teams). */
+/** Biggest roster a CUARTOS etapa accepts (one-day single-court fixture). */
+export const CUARTOS_MAX_TEAMS = 15;
+
+/** Build CUARTOS bracket pairings for a 3-zone tournament (9–15 teams). */
 export function buildCuartosBrackets(
   standings: StandingsByZone,
   options: BuildBracketsOptions = {},
@@ -361,8 +364,8 @@ export function buildCuartosBrackets(
   }
 
   const totalTeams = zones.reduce((acc, z) => acc + (standings[z]?.length ?? 0), 0);
-  if (totalTeams < 9 || totalTeams > 12) {
-    return { pairings: [], missing: [`CUARTOS needs 9-12 teams, got ${totalTeams}`] };
+  if (totalTeams < 9 || totalTeams > CUARTOS_MAX_TEAMS) {
+    return { pairings: [], missing: [`CUARTOS needs 9-${CUARTOS_MAX_TEAMS} teams, got ${totalTeams}`] };
   }
 
   const a1 = standings.A?.[0];
@@ -380,6 +383,12 @@ export function buildCuartosBrackets(
   if (!a2 || !b2 || !c2) missing.push("Zone runner-up missing");
   if (!a3 || !b3 || !c3) missing.push("Zone third missing");
   if (missing.length > 0) return { pairings: [], missing };
+
+  // Seeds 4-6 never change: A2 vs B2 and C1 vs C2 (Andi's 3v6/4v5).
+  const lowerHalf: BracketPairing[] = [
+    { stage: "CUARTOS_3", teamAId: a2!.teamId, teamBId: b2!.teamId },
+    { stage: "CUARTOS_4", teamAId: c1!.teamId, teamBId: c2!.teamId },
+  ];
 
   const bestThird = selectBestThird(standings);
   if (!options.resolvedThirdId && bestThird?.kind === "blocked") {
@@ -407,13 +416,15 @@ export function buildCuartosBrackets(
   //   CUARTOS_2 = seed2 vs seed7 = B1 vs best 3rd
   //   CUARTOS_3 = seed4 vs seed5 = A2 vs B2
   //   CUARTOS_4 = seed3 vs seed6 = C1 vs C2
+  //
+  // This is the same rule for 9 and for 15 teams: with zones of five the
+  // fixture is bigger, the bracket is not.
   return {
     pairings: [
       { stage: "REPECHAJE_1", teamAId: losingThirds[0]!.teamId, teamBId: losingThirds[1]!.teamId },
       { stage: "CUARTOS_1", teamAId: a1!.teamId, teamBId: null },
       { stage: "CUARTOS_2", teamAId: b1!.teamId, teamBId: bestThirdId! },
-      { stage: "CUARTOS_3", teamAId: a2!.teamId, teamBId: b2!.teamId },
-      { stage: "CUARTOS_4", teamAId: c1!.teamId, teamBId: c2!.teamId },
+      ...lowerHalf,
     ],
     missing: [],
   };

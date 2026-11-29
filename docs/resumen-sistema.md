@@ -25,8 +25,8 @@ Es un torneo de un día. Al crearla, el organizador indica:
 Reglas de armado:
 
 - Equipos mixtos fijos: un varón y una mujer.
-- Mínimo 6 equipos, máximo 12.
-- De 6 a 10 equipos: 2 zonas. Con 11 o 12: 3 zonas.
+- Mínimo 6 equipos, máximo 15.
+- De 6 a 10 equipos: 2 zonas. Con 11 o más: 3 zonas (hasta 15, zonas de cinco).
 - Zonas parejas, con diferencia máxima de un equipo por zona.
 - Todos contra todos dentro de la zona, una sola vuelta.
 - Los equipos quedan congelados: una vez cargados en la etapa, no se cambian.
@@ -53,9 +53,10 @@ Reglas de armado:
   mejor segundo y B1 vs C1. Después final y partido por el tercer puesto.
 - **Repechaje** (2 zonas): A2 vs B3 y B2 vs A3; los que ganan cruzan con los
   primeros de cada zona.
-- **Cuartos** (3 zonas, 9 a 12 equipos): clasifican los dos primeros de cada
+- **Cuartos** (3 zonas, 9 a 15 equipos): clasifican los dos primeros de cada
   zona, el mejor tercero y el ganador del repechaje entre los otros dos terceros.
-  Siembra 1 vs 8, 2 vs 7, 3 vs 6, 4 vs 5.
+  Siembra 1 vs 8, 2 vs 7, 3 vs 6, 4 vs 5. La regla es la misma con 9 y con 15
+  equipos: más equipos solo alargan la fase de zonas.
 - El **mejor tercero** se compara solo contra los dos primeros de su zona:
   victorias, diferencia de puntos y puntos a favor.
 - Si hay empate exacto en el mejor segundo, se juega un partido de desempate.

@@ -66,7 +66,7 @@ y por año.
 
 ### 1.4 Cuántos equipos `[FIJO]` + `[ELEGÍS]`
 
-`[FIJO]` **Mínimo 6, máximo 12.** Fuera de ese rango la etapa no se puede crear.
+`[FIJO]` **Mínimo 6, máximo 15.** Fuera de ese rango la etapa no se puede crear.
 
 `[ELEGÍS]`
 
@@ -77,6 +77,9 @@ y por año.
 - [ ] 10 equipos
 - [ ] 11 equipos
 - [ ] 12 equipos
+- [ ] 13 equipos
+- [ ] 14 equipos
+- [ ] 15 equipos
 
 > `[OJO]` La cantidad de equipos decide la cantidad de zonas y qué formatos de llaves son
 > válidos. No es un dato menor: ver sección 2.
@@ -113,10 +116,12 @@ Hay tres formatos. La cantidad de equipos limita cuáles se pueden usar.
 | --- | --- | --- | --- | --- |
 | A — Dos zonas + semifinales | 6 a 10 | 2 | 6 a 20 | 10 a 24 |
 | B — Dos zonas + repechaje | 6 a 10 | 2 | 6 a 20 | 12 a 26 |
-| C — Tres zonas + cuartos | **9 a 12** | 3 | 9 a 18 | 18 a 27 |
+| C — Tres zonas + cuartos | **9 a 15** | 3 | 9 a 30 | 18 a 39 |
 
 > Los "partidos en total" incluyen zona, repechaje, cuartos, semifinales, bronce y final.
-> Con 20 minutos por partido, 27 partidos son más de 9 horas de cancha.
+> Con 20 minutos por partido, 27 partidos son más de 9 horas de cancha. Con 15 equipos
+> (zonas de cinco) son 39 partidos: más de 12 horas. Una etapa de 13 o más equipos
+> necesita arrancar temprano o jugar en dos canchas.
 
 ### Formato A — Dos zonas + semifinales (estándar)
 
@@ -158,10 +163,11 @@ Hay tres formatos. La cantidad de equipos limita cuáles se pueden usar.
 
 - [ ] Elegido
 
-- Zonas: 3. Con **9 a 12 equipos** (reparto mínimo 3/3/3; con 11 o 12, 4/4/3 o 4/4/4).
+- Zonas: 3. Con **9 a 15 equipos** (9 = 3/3/3; hasta 12, reparto 4/4/3 o 4/4/4; con 13
+  o más, zonas de cinco: 5/4/4, 5/5/4 o 5/5/5).
 - Todos contra todos.
 - Clasifican los **1° y 2° de cada zona** (6 equipos), el **mejor tercero** y el **ganador
-  del repechaje de terceros**. Total: 8.
+  del repechaje de terceros**. Total: 8. La regla es la misma con 9 y con 15 equipos.
 - Repechaje: los dos terceros que no son mejor tercero juegan entre sí.
 - Cuartos de final:
 
@@ -185,14 +191,15 @@ Hay tres formatos. La cantidad de equipos limita cuáles se pueden usar.
 > el ganador de cuartos 1 con el de cuartos 4, y el de cuartos 2 con el de cuartos 3. Luego,
 > final y tercer puesto.
 
-> `[OJO]` Este formato **no evita que dos equipos de la misma zona se crucen** en semifinales.
-> Es a propósito: el cuadro real lo tiene así.
+> `[OJO]` Este formato **no evita que dos equipos de la misma zona se crucen** en semifinales
+> ni en cuartos (Cuartos 4 es siempre 1° de C vs 2° de C, y el ganador del repechaje puede ser
+> de la misma zona que el 1° que le toca). Es a propósito: el cuadro real lo tiene así.
 
 ### 2.1 El mejor tercero (solo Formato C) `[FIJO]`
 
 El mejor tercero se compara **únicamente contra el 1° y el 2° de su propia zona**. El partido
-contra el 4° de la zona **no cuenta**. Así, un tercero de una zona de 4 y uno de una zona de 3
-quedan comparables.
+contra el 4° o el 5° de la zona **no cuenta**. Así, un tercero de una zona de 5, uno de 4 y uno
+de 3 quedan comparables.
 
 Criterio, en orden:
 
@@ -225,11 +232,11 @@ zona C.
 `[FIJO]` La cantidad de zonas la decide la cantidad de equipos:
 
 - 6 a 10 equipos → **2 zonas**.
-- 11 a 12 equipos → **3 zonas**.
+- 11 a 15 equipos → **3 zonas**.
 
 `[FIJO]` El reparto es **parejo**: las zonas no pueden diferir en más de un equipo. Cuando
 sobra alguno, la zona que recibe el equipo extra se sortea. Ejemplos: 11 equipos → 4/4/3;
-13 no existe (máximo 12).
+13 → 5/4/4; 14 → 5/5/4; 15 → 5/5/5.
 
 `[ELEGÍS]` Antes de confirmar las zonas se puede:
 
@@ -377,8 +384,8 @@ Cuando hay tres zonas y el formato es de semifinales, clasifican los tres primer
 > segundos empatan, juegan un partido desempate y el ganador clasifica. Si los tres quedan
 > empatados, la organización define cuál clasifica.
 
-> `[OJO]` Si tu formato es "tres zonas + cuartos" (9 a 12 equipos), el mejor segundo **no
-> existe**: en su lugar se usa el mejor tercero.
+> `[OJO]` Si tu formato es "tres zonas + cuartos" (9 a 15 equipos), el mejor segundo **no
+> existe**: en su lugar se usan los terceros.
 
 ---
 

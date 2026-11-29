@@ -17,7 +17,7 @@ de etapas. La numeración reinicia cada temporada.
 
 ## Equipos
 
-- Entre **6 y 12 equipos** por etapa.
+- Entre **6 y 15 equipos** por etapa.
 - Cada equipo es **mixto fijo**: un jugador y una jugadora.
 - Nombres de equipo y de jugador: hasta 60 caracteres.
 - Los nombres de equipo son únicos. Si se carga uno repetido, el sistema conserva el primero.
@@ -28,9 +28,9 @@ de etapas. La numeración reinicia cada temporada.
 
 ## Zonas
 
-- De 6 a 10 equipos: **2 zonas**. De 11 a 12 equipos: **3 zonas**.
+- De 6 a 10 equipos: **2 zonas**. De 11 a 15 equipos: **3 zonas**.
 - El reparto es parejo, con una diferencia máxima de un equipo entre zonas. Con 11 equipos
-  queda 4/4/3; con 13 no se puede, porque el máximo es 12.
+  queda 4/4/3; con 13, 5/4/4; con 14, 5/5/4; con 15, 5/5/5.
 - Cuando sobra un equipo, la zona que lo recibe se sortea.
 - Antes de confirmar se puede volver a sortear o mover equipos a mano, las veces que haga falta.
 - Confirmar las zonas cierra el tema: el fixture ya está armado y no se vuelve a tocar.
@@ -101,10 +101,10 @@ Hay tres formatos. La cantidad de equipos limita cuáles se pueden usar.
 | --- | --- | --- | --- |
 | Dos zonas + semifinales | 6 a 10 | 2 | 10 a 24 |
 | Dos zonas + repechaje | 6 a 10 | 2 | 12 a 26 |
-| Tres zonas + cuartos | 9 a 12 | 3 | 18 a 27 |
+| Tres zonas + cuartos | 9 a 15 | 3 | 18 a 39 |
 
 Los totales incluyen zona, repechaje, cuartos, semifinales, bronce y final. Con 20 minutos por
-partido, 27 partidos son más de 9 horas de cancha.
+partido, 27 partidos son más de 9 horas de cancha, y 39 son más de 12.
 
 ### Dos zonas + semifinales
 
@@ -124,9 +124,11 @@ partido, 27 partidos son más de 9 horas de cancha.
 
 ### Tres zonas + cuartos
 
-- Zonas: 3. Con 9 equipos se reparte 3/3/3; con 10, 4/3/3; con 11 o 12, 4/4/3 o 4/4/4.
+- Zonas: 3. Con 9 equipos se reparte 3/3/3; con 10, 4/3/3; con 11 o 12, 4/4/3 o 4/4/4; con
+  13, 5/4/4; con 14, 5/5/4; con 15, 5/5/5.
 - Clasifican los dos primeros de cada zona (6 equipos), el mejor tercero y el ganador del
-  repechaje entre los otros dos terceros. Total: 8.
+  repechaje entre los otros dos terceros. Total: 8. Es la misma regla con 9 y con 15 equipos:
+  más equipos solo alargan la fase de zonas.
 - Cuartos de final:
 
 | Partido | Cruce |
@@ -140,14 +142,15 @@ partido, 27 partidos son más de 9 horas de cancha.
 - Semifinal 2: ganador de Cuartos 2 contra ganador de Cuartos 3.
 - Final y partido por el tercer puesto.
 
-En este formato no se evita que dos equipos de la misma zona se crucen en semifinales. El
-cuadro real lo tiene así.
+En este formato no se evita que dos equipos de la misma zona se crucen en semifinales, ni que
+se cruce la zona C en cuartos (Cuartos 4 es siempre 1° de C contra 2° de C), ni que el ganador
+del repechaje sea de la misma zona que el 1° que le toca. El cuadro real lo tiene así.
 
 ## Mejor tercero (solo en el formato de tres zonas con cuartos)
 
 El mejor tercero se compara **únicamente contra el 1° y el 2° de su propia zona**. El partido
-contra el 4° de la zona no cuenta, para que un tercero de una zona de 4 y uno de una zona de 3
-queden comparables.
+contra el 4° o el 5° de la zona no cuenta, para que un tercero de una zona de 5, uno de 4 y uno
+de 3 queden comparables.
 
 Criterio, en orden:
 
@@ -156,7 +159,8 @@ Criterio, en orden:
 3. Puntos a favor.
 
 Si los terceros quedan empatados, el sistema no elige: la organización define el mejor tercero
-por desempate o por sorteo. El que no queda como mejor tercero va al repechaje.
+por desempate o por sorteo. El que no queda como mejor tercero va al repechaje. La regla no
+cambia con la cantidad de equipos: es la misma con 9 y con 15.
 
 ## Mejor segundo (tres zonas, formato de semifinales)
 

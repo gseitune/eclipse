@@ -88,9 +88,9 @@ export function CircuitosSection({
   // The valid bracket formats depend on the team count: 6-10 teams split into
   // 2 zones (direct semis or repechaje); 11-12 split into 3 zones (direct semis
   // or quarterfinals). CUARTOS always runs 3 zones, so it is also offered from
-  // 9 teams up (3/3/3 is the minimum that fills a quarterfinal bracket).
-  // Nothing else is offered, so no invalid combination can be picked and then
-  // rejected by the back.
+  // 9 teams up (3/3/3 is the minimum that fills a quarterfinal bracket), and up
+  // to 15 (zones of five). Nothing else is offered, so no invalid combination
+  // can be picked and then rejected by the back.
   const threeZonesByDefault = equipos.length >= 11;
   const validFormats: BracketFormat[] = threeZonesByDefault
     ? ["STANDARD", "CUARTOS"]

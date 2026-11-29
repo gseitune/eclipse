@@ -1095,7 +1095,7 @@ describe("CUARTOS format (integration)", () => {
     }));
     await assert.rejects(
       () => createEtapa({ name: "Cuartos Ocho", teams, bracketFormat: "CUARTOS" }),
-      /CUARTOS requires 9-12 teams, got 8/,
+      /CUARTOS requires 9-15 teams, got 8/,
     );
   });
 
@@ -1208,6 +1208,183 @@ describe("CUARTOS format (integration)", () => {
     assert.deepEqual(
       ranking.positions.slice(0, 4).map((p) => p.teamId),
       [zoneA[0], zoneB[0], zoneC[0], zoneA[1]],
+      "champion, runner-up, bronze winner and fourth",
+    );
+    assert.deepEqual(
+      ranking.positions.slice(0, 4).map((p) => p.points),
+      [100, 80, 65, 50],
+      "the annual points follow the official scale",
+    );
+  });
+
+  it("creates a 15-team CUARTOS etapa: three zones of five, 30 group matches + 9 bracket slots", async () => {
+    const teams = Array.from({ length: 15 }, (_, i) => ({
+      name: `Quince${i + 1}`,
+      maleName: `HombreQ${i + 1}`,
+      femaleName: `MujerQ${i + 1}`,
+    }));
+    const etapa = await createEtapa({
+      name: "Cuartos Quince",
+      teams,
+      bracketFormat: "CUARTOS",
+    });
+    assert.equal(etapa.teamCount, 15);
+    assert.equal(etapa.matchCount, 30 + 9, "30 group matches + 9 bracket slots");
+
+    const teamsByZone = await getTeamsByZone(etapa.id);
+    assert.deepEqual(
+      [teamsByZone.A.length, teamsByZone.B.length, teamsByZone.C.length],
+      [5, 5, 5],
+      "15 teams split into three zones of five",
+    );
+  });
+
+  it("rejects CUARTOS above 15 teams", async () => {
+    const teams = Array.from({ length: 16 }, (_, i) => ({
+      name: `Dieciseis${i + 1}`,
+      maleName: `HombreD${i + 1}`,
+      femaleName: `MujerD${i + 1}`,
+    }));
+    await assert.rejects(
+      () =>
+        createEtapa({ name: "Cuartos Dieciseis", teams, bracketFormat: "CUARTOS" }),
+      /supports at most 15 teams, got 16/,
+    );
+  });
+
+  /**
+   * 14 teams = zones of 5/5/4. The bracket rule does NOT change with the team
+   * count: the best third goes straight to the quarters and the other two play
+   * the repechaje for the last spot.
+   */
+  it("plays a complete 14-team CUARTOS etapa: repechaje, quarters, semis, bronze and final", async () => {
+    const teams = Array.from({ length: 14 }, (_, i) => ({
+      name: `SimC${i + 1}`,
+      maleName: `HombreC${i + 1}`,
+      femaleName: `MujerC${i + 1}`,
+    }));
+    const etapa = await createEtapa({
+      name: "Simulacion Catorce",
+      teams,
+      bracketFormat: "CUARTOS",
+    });
+    assert.equal(etapa.matchCount, 26 + 9, "26 group matches + 9 bracket slots");
+
+    const teamsByZone = await getTeamsByZone(etapa.id);
+    const zoneTeams = {
+      A: teamsByZone.A.map((t) => t.id),
+      B: teamsByZone.B.map((t) => t.id),
+      C: teamsByZone.C.map((t) => t.id),
+    };
+    assert.deepEqual(
+      [zoneTeams.A.length, zoneTeams.B.length, zoneTeams.C.length].sort(),
+      [4, 5, 5],
+      "14 teams split into 5/5/4",
+    );
+
+    // Roster order inside each zone is the intended finishing order.
+    const positionOf = (id: string) => {
+      for (const zone of ["A", "B", "C"] as const) {
+        const index = zoneTeams[zone].indexOf(id);
+        if (index >= 0) return index;
+      }
+      return Number.MAX_SAFE_INTEGER;
+    };
+    const winnerOf = (a: string, b: string) =>
+      positionOf(a) <= positionOf(b) ? a : b;
+    // Zone A's third loses by the least, so it is the best third and the other
+    // two (B3 and C3) play the repechaje.
+    const losingPoints = (loserId: string) =>
+      loserId === zoneTeams.A[2] ? 15 : 12;
+
+    const groupMatches = await prisma.match.findMany({
+      where: { etapaId: etapa.id, stage: "GROUPS" },
+      orderBy: { slot: "asc" },
+    });
+    assert.equal(
+      groupMatches.length,
+      26,
+      "zones of 5/5/4 = twenty-six group matches",
+    );
+    for (const m of groupMatches) {
+      const aWins = winnerOf(m.teamAId!, m.teamBId!) === m.teamAId;
+      const loser = aWins ? m.teamBId! : m.teamAId!;
+      const points = losingPoints(loser);
+      await recordResult({
+        matchId: m.id,
+        setFormat: "SINGLE_21",
+        sets: [{ teamA: aWins ? 21 : points, teamB: aWins ? points : 21 }],
+      });
+    }
+
+    const seeded = await prisma.match.findMany({
+      where: {
+        etapaId: etapa.id,
+        stage: {
+          in: ["REPECHAJE_1", "CUARTOS_1", "CUARTOS_2", "CUARTOS_3", "CUARTOS_4"],
+        },
+      },
+    });
+    const byStage = (stage: string) => seeded.find((m) => m.stage === stage)!;
+
+    assert.deepEqual(
+      [byStage("REPECHAJE_1").teamAId, byStage("REPECHAJE_1").teamBId].sort(),
+      [zoneTeams.B[2], zoneTeams.C[2]].sort(),
+      "the two thirds that are not the best one play the repechaje",
+    );
+    assert.equal(
+      byStage("CUARTOS_2").teamBId,
+      zoneTeams.A[2],
+      "the best third (zone A) is seed 7 next to B1",
+    );
+    assert.equal(
+      byStage("CUARTOS_1").teamBId,
+      null,
+      "QF1 waits for the repechaje winner",
+    );
+    assert.equal(byStage("CUARTOS_4").teamAId, zoneTeams.C[0], "QF4 is C1 vs C2");
+    assert.equal(byStage("CUARTOS_4").teamBId, zoneTeams.C[1], "QF4 is C1 vs C2");
+
+    const playStage = async (stage: Stage) => {
+      const pending = await prisma.match.findMany({
+        where: { etapaId: etapa.id, stage, resultStatus: "PENDING" },
+        orderBy: { slot: "asc" },
+      });
+      for (const m of pending) {
+        assert.ok(m.teamAId && m.teamBId, `${stage} slot ${m.slot} has both teams`);
+        await recordResult({
+          matchId: m.id,
+          winnerId: winnerOf(m.teamAId!, m.teamBId!),
+        });
+      }
+    };
+
+    await playStage("REPECHAJE_1");
+
+    const afterRepechaje = await prisma.match.findFirst({
+      where: { etapaId: etapa.id, stage: "CUARTOS_1" },
+    });
+    assert.ok(
+      afterRepechaje?.teamBId,
+      "the repechaje winner fills CUARTOS_1 next to A1",
+    );
+
+    await playStage("CUARTOS_1");
+    await playStage("CUARTOS_2");
+    await playStage("CUARTOS_3");
+    await playStage("CUARTOS_4");
+    await playStage("SEMIFINAL_1");
+    await playStage("SEMIFINAL_2");
+    await playStage("BRONZE");
+    await playStage("FINAL");
+
+    const { getEtapaRanking } = await import("./ranking");
+    const ranking = await getEtapaRanking(etapa.id);
+    assert.ok(ranking?.finished, "the etapa is finished once the final has a winner");
+    assert.equal(ranking.positions.length, 14, "every team gets a final position");
+    assert.deepEqual(
+      ranking.positions.slice(0, 4).map((p) => p.teamId),
+      [zoneTeams.A[0], zoneTeams.B[0], zoneTeams.C[0], zoneTeams.A[1]],
       "champion, runner-up, bronze winner and fourth",
     );
     assert.deepEqual(

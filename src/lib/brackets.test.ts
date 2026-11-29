@@ -272,7 +272,7 @@ describe("buildCuartosBrackets", () => {
     };
     const { pairings, missing } = buildCuartosBrackets(standings);
     assert.deepEqual(pairings, []);
-    assert.deepEqual(missing, ["CUARTOS needs 9-12 teams, got 8"]);
+    assert.deepEqual(missing, ["CUARTOS needs 9-15 teams, got 8"]);
   });
 });
 
@@ -453,5 +453,73 @@ describe("unresolvedSeedRows (state snapshot gating)", () => {
     assert.deepEqual(unresolvedSeedRows(standings, "STANDARD", true), []);
     assert.equal(unresolvedSeedRows(standings, "REPECHAJE", true).length, 1);
     assert.equal(unresolvedSeedRows(standings, "CUARTOS", true).length, 1);
+  });
+});
+
+/**
+ * 13-15 teams (zones of five): the SAME bracket rule as 9-12. The best third
+ * qualifies directly and the other two play the repechaje, so the only thing
+ * that changes with more teams is the size of the group phase.
+ */
+describe("buildCuartosBrackets with 13-15 teams", () => {
+  function zonesWith(sizeA: number, sizeB: number, sizeC: number) {
+    const make = (prefix: string, zone: Zone, size: number): StandingRow[] =>
+      Array.from({ length: size }, (_, i) =>
+        row(`${prefix}${i + 1}`, zone, size - i, size - i),
+      );
+    const standings = {
+      A: make("a", A, sizeA),
+      B: make("b", B, sizeB),
+      C: make("c", C, sizeC),
+    };
+    standings.A[2].bestThirdStats = { won: 1, pointsFor: 42, pointsAgainst: 30, needsScores: false };
+    standings.B[2].bestThirdStats = { won: 0, pointsFor: 38, pointsAgainst: 42, needsScores: false };
+    standings.C[2].bestThirdStats = { won: 0, pointsFor: 30, pointsAgainst: 42, needsScores: false };
+    return standings;
+  }
+
+  it("14 teams (5/5/4): best third direct, the other two play the repechaje", () => {
+    const { pairings, missing } = buildCuartosBrackets(zonesWith(5, 5, 4));
+    assert.deepEqual(missing, []);
+    assert.deepEqual(pairings, [
+      { stage: "REPECHAJE_1", teamAId: "b3", teamBId: "c3" },
+      { stage: "CUARTOS_1", teamAId: "a1", teamBId: null },
+      { stage: "CUARTOS_2", teamAId: "b1", teamBId: "a3" },
+      { stage: "CUARTOS_3", teamAId: "a2", teamBId: "b2" },
+      { stage: "CUARTOS_4", teamAId: "c1", teamBId: "c2" },
+    ]);
+  });
+
+  it("15 teams (5/5/5) use the same rule", () => {
+    const { pairings, missing } = buildCuartosBrackets(zonesWith(5, 5, 5));
+    assert.deepEqual(missing, []);
+    assert.equal(pairings.length, 5);
+    assert.equal(
+      pairings.find((p) => p.stage === "REPECHAJE_1")!.teamBId,
+      "c3",
+      "the two thirds that are not the best one play the repechaje",
+    );
+    assert.equal(
+      pairings.find((p) => p.stage === "CUARTOS_2")!.teamBId,
+      "a3",
+      "the best third is seed 7 next to B1",
+    );
+    assert.equal(
+      pairings.find((p) => p.stage === "CUARTOS_1")!.teamBId,
+      null,
+      "QF1 waits for the repechaje winner",
+    );
+  });
+
+  it("13 teams (5/4/4) is accepted", () => {
+    const { pairings, missing } = buildCuartosBrackets(zonesWith(5, 4, 4));
+    assert.deepEqual(missing, []);
+    assert.equal(pairings.length, 5);
+  });
+
+  it("rejects 16 teams", () => {
+    const { pairings, missing } = buildCuartosBrackets(zonesWith(6, 5, 5));
+    assert.deepEqual(pairings, []);
+    assert.deepEqual(missing, ["CUARTOS needs 9-15 teams, got 16"]);
   });
 });

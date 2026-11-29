@@ -109,6 +109,23 @@ describe("distributeTeams", () => {
     assert.deepEqual(sizes(groups), [4, 5, 4]);
   });
 
+  it("splits 14 teams into zones of 5/5/4 and 15 into 5/5/5", () => {
+    assert.deepEqual(sizes(distributeTeams(names(14), alwaysZero)).sort(), [4, 5, 5]);
+    assert.deepEqual(sizes(distributeTeams(names(15), alwaysZero)).sort(), [5, 5, 5]);
+  });
+
+  it("keeps three zones for CUARTOS up to 15 teams", () => {
+    for (const count of [13, 14, 15]) {
+      const groups = distributeTeams(names(count), alwaysZero, "CUARTOS");
+      assert.equal(groups.length, 3, `${count} teams must keep three zones`);
+      assert.equal(allTeams(groups).length, count);
+      assert.ok(
+        Math.max(...sizes(groups)) - Math.min(...sizes(groups)) <= 1,
+        `${count} teams must stay balanced`,
+      );
+    }
+  });
+
   it("keeps input order and never drops or duplicates teams", () => {
     const input = names(13);
     const groups = distributeTeams(input, alwaysZero);

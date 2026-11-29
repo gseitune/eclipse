@@ -13,7 +13,7 @@ import {
   type ScheduleMatchInput,
   type ScheduleRow,
 } from "./schedule";
-import { buildBrackets, buildCuartosBrackets, nextRoundPairings, selectBestSecond, selectBestThird, unresolvedSeedRows, type BestSecondSelection, type BestThirdSelection } from "./brackets";
+import { buildBrackets, buildCuartosBrackets, CUARTOS_MAX_TEAMS, nextRoundPairings, selectBestSecond, selectBestThird, unresolvedSeedRows, type BestSecondSelection, type BestThirdSelection } from "./brackets";
 import { regenerateZones, swapZone, type ZoneId } from "./zonification";
 import { distributeTeams, interleaveGroupPairs, MIN_TEAMS } from "./tournament";
 import {
@@ -298,8 +298,11 @@ export interface CreateEtapaInput {
   setFormat?: SetFormat | null;
 }
 
-/** MAX teams per etapa: 12 keeps the one-day single-court fixture sane. */
-export const MAX_TEAMS_PER_ETAPA = 12;
+/**
+ * MAX teams per etapa: 15 fits three zones of five, the biggest CUARTOS field
+ * that still makes sense on a single court (30 zone matches + the bracket).
+ */
+export const MAX_TEAMS_PER_ETAPA = CUARTOS_MAX_TEAMS;
 
 /** MIN teams per etapa: 6 required for 2 zones. */
 export const MIN_TEAMS_PER_ETAPA = 6;
@@ -406,7 +409,7 @@ export async function createEtapa(input: CreateEtapaInput, _opts?: { rng?: () =>
       );
     }
   }
-  // Validate CUARTOS: requires exactly 3 zones and 9–12 teams.
+  // Validate CUARTOS: requires exactly 3 zones and 9–15 teams.
   if (bracketFormat === "CUARTOS") {
     const zoneCount = groups.length;
     if (zoneCount !== 3) {
@@ -416,9 +419,9 @@ export async function createEtapa(input: CreateEtapaInput, _opts?: { rng?: () =>
         "cuartos_three_zones_only",
       );
     }
-    if (teamNames.length < 9 || teamNames.length > 12) {
+    if (teamNames.length < 9 || teamNames.length > CUARTOS_MAX_TEAMS) {
       throw new BackError(
-        `CUARTOS requires 9-12 teams, got ${teamNames.length}.`,
+        `CUARTOS requires 9-${CUARTOS_MAX_TEAMS} teams, got ${teamNames.length}.`,
         400,
         "cuartos_team_count",
       );
@@ -1552,7 +1555,7 @@ async function fillDescendantMatches(
 
     if (fmt === "CUARTOS" && stage === "REPECHAJE_1") {
       // Any non-PENDING status counts: a WINNER_ONLY quick-capture also knows the
-      // winner, and CUARTOS_1 stays unplayable until that side is filled.
+      // winner, and the quarter stays unplayable until that side is filled.
       const re1Match = await tx.match.findFirst({
         where: {
           etapaId,
