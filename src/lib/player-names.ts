@@ -26,6 +26,9 @@ export const PLAYER_ALIASES: Readonly<Record<string, string>> = {
   santy: "Santi",
   alexander: "Alex",
   yuli: "Yuliano",
+  // Confirmed by the organizer (2026-12-03): Etapa 3 loaded "Deivid", Etapa 8
+  // loaded "David"; same person (both paired with Cami C).
+  deivid: "David",
 };
 
 /**

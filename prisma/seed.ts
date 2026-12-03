@@ -9,11 +9,11 @@
  *   in the brief). Official positions: 1 Roxi y Gastón, 2 Mati y Cin,
  *   3 Vivi y Andrés, 4 Kari y Santi, 5-6 Ángela y Migue / Seba y Sil.
  * - Etapa 3 (REPECHAJE): 7 teams (Zona A: Mati y Cin, Seba y Sil, Cami y
- *   Deivid, Roxi y Jony; Zona B: More y Gus, Clary y Santi, Gabi y Cami).
+ *   David, Roxi y Jony; Zona B: More y Gus, Clary y Santi, Gabi y Cami).
  *   9 group matches with SINGLE_21 results and REPECHAJE eliminatorias,
  *   WINNER_ONLY. Official positions: 1 More y Gus, 2 Roxi y Jony,
  *   3 Mati y Cin, 4 Clary y Santi, 5 Seba y Sil, 6 Gabi y Cami,
- *   7 Cami y Deivid.
+ *   7 Cami y David.
  * - Etapa 5 (STANDARD): the existing canonical brief data (10 teams, 20
  *   group matches + semis + final).
  *
@@ -23,7 +23,7 @@
  * - Santi (E1/E3) is the same person as Santy (E5) -> maleName "Santy".
  * - Gus (E3/E5) is NOT Gastón (E1) -> two different maleNames.
  * - Gabi sz (E3, plays with Cami) is NOT Gabi (E5, plays with Nabi).
- * - Cami (E3, plays with Gabi sz) is NOT Cami C (E3, plays with Deivid).
+ * - Cami (E3, plays with Gabi sz) is NOT Cami C (E3, plays with David).
  * - Female dictation: Roxi, Ángela, Sil, Vivi, Kari, Cin, Cami, More, Clary,
  *   Cami C are women; the rest of each fixed pair is the man.
  *
@@ -115,7 +115,7 @@ const ETAPAS: EtapaSeed[] = [
     teams: [
       { name: "Mati y Cin", zone: "A", maleName: "Mati", femaleName: "Cin" },
       { name: "Seba y Sil", zone: "A", femaleName: "Sil", maleName: "Sebita" },
-      { name: "Cami y Deivid", zone: "A", femaleName: "Cami C", maleName: "Deivid" },
+      { name: "Cami y David", zone: "A", femaleName: "Cami C", maleName: "David" },
       { name: "Roxi y Jony", zone: "A", femaleName: "Roxi", maleName: "Jony" },
       { name: "More y Gus", zone: "B", femaleName: "More", maleName: "Gus" },
       { name: "Clary y Santi", zone: "B", femaleName: "Clary", maleName: "Santy" },
@@ -124,12 +124,12 @@ const ETAPAS: EtapaSeed[] = [
     matches: [
       { time: "11:00 - 11:20", stage: "GROUPS", zone: "A", teamA: "Mati y Cin", teamB: "Seba y Sil", sets: [21, 17], winner: "Mati y Cin" },
       { time: "11:20 - 11:40", stage: "GROUPS", zone: "B", teamA: "More y Gus", teamB: "Clary y Santi", sets: [21, 14], winner: "More y Gus" },
-      { time: "11:40 - 12:00", stage: "GROUPS", zone: "A", teamA: "Cami y Deivid", teamB: "Mati y Cin", sets: [14, 21], winner: "Mati y Cin" },
+      { time: "11:40 - 12:00", stage: "GROUPS", zone: "A", teamA: "Cami y David", teamB: "Mati y Cin", sets: [14, 21], winner: "Mati y Cin" },
       { time: "12:00 - 12:20", stage: "GROUPS", zone: "B", teamA: "More y Gus", teamB: "Gabi y Cami", sets: [21, 13], winner: "More y Gus" },
-      { time: "12:20 - 12:40", stage: "GROUPS", zone: "A", teamA: "Cami y Deivid", teamB: "Seba y Sil", sets: [16, 21], winner: "Seba y Sil" },
+      { time: "12:20 - 12:40", stage: "GROUPS", zone: "A", teamA: "Cami y David", teamB: "Seba y Sil", sets: [16, 21], winner: "Seba y Sil" },
       { time: "12:40 - 13:00", stage: "GROUPS", zone: "A", teamA: "Roxi y Jony", teamB: "Mati y Cin", sets: [21, 13], winner: "Roxi y Jony" },
       { time: "13:00 - 13:20", stage: "GROUPS", zone: "B", teamA: "Clary y Santi", teamB: "Gabi y Cami", sets: [21, 15], winner: "Clary y Santi" },
-      { time: "13:20 - 13:40", stage: "GROUPS", zone: "A", teamA: "Roxi y Jony", teamB: "Cami y Deivid", sets: [21, 11], winner: "Roxi y Jony" },
+      { time: "13:20 - 13:40", stage: "GROUPS", zone: "A", teamA: "Roxi y Jony", teamB: "Cami y David", sets: [21, 11], winner: "Roxi y Jony" },
       { time: "13:40 - 14:00", stage: "GROUPS", zone: "A", teamA: "Roxi y Jony", teamB: "Seba y Sil", sets: [21, 12], winner: "Roxi y Jony" },
       // Eliminatorias — winners match the official plantilla; scores not in brief.
       { time: "14:00 - 14:20", stage: "REPECHAJE_1", teamA: "Mati y Cin", teamB: "Gabi y Cami", winner: "Mati y Cin" },

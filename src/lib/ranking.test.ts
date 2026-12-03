@@ -379,6 +379,33 @@ describe("aggregateRankedPlayers", () => {
     assert.equal(yuliano!.appearances, 2);
   });
 
+  it("sums Deivid/David (same person, both with Cami C) under David", () => {
+    const etapas = [
+      etapaPositions("e3", "Etapa 3", 3, [
+        { teamId: "tA1", position: 7, maleName: "Deivid", femaleName: "Cami C" },
+      ]),
+      etapaPositions("e8", "Etapa 8", 8, [
+        { teamId: "tB1", position: 12, maleName: "David", femaleName: "Cami C" },
+      ]),
+    ];
+    const { female, male } = aggregateRankedPlayers(etapas);
+
+    const david = male.find((p) => p.name === "David");
+    assert.ok(david, "the canonical name is David");
+    assert.equal(
+      male.some((p) => p.name === "Deivid"),
+      false,
+      "Deivid no longer opens a second entry",
+    );
+    assert.equal(david!.appearances, 2);
+    assert.equal(david!.points, 30 + 10, "Etapa 3 + Etapa 8 accumulate");
+    assert.equal(
+      female.filter((p) => p.name === "Cami C").length,
+      1,
+      "Cami C stays one entry",
+    );
+  });
+
   it("keeps near-identical names that are different people apart (Gise/Giselle, Seba/Seba B)", () => {
     const etapas = [
       etapaPositions("e1", "Etapa 1", 1, [
