@@ -1566,9 +1566,10 @@ async function fillDescendantMatches(
       const re1Winner = re1Match?.winnerId ?? null;
       if (!re1Match || !re1Winner) return false;
 
-      // Seeding 1v8: the RE1 winner is seed 8 and lands in CUARTOS_1 next to A1
-      // (seed 1). The best 3rd (seed 7) is already placed in CUARTOS_2 by
-      // finalizeBrackets, so only CUARTOS_1's open side is filled here.
+      // Seeding 1v8: the RE1 winner is seed 8 and lands in CUARTOS_1 next to
+      // seed 1 (the best qualifier by merit). The best 3rd is seeded by merit
+      // too, so it is not fixed to CUARTOS_2 anymore; only CUARTOS_1's open
+      // side is filled here.
       const cuartos1 = await tx.match.findFirst({
         where: { etapaId, stage: "CUARTOS_1" as Stage },
       });
@@ -1762,11 +1763,12 @@ export async function reconcileEliminatories(etapaId: string): Promise<boolean> 
 }
 
 /**
- * CUARTOS semifinal pairings — fixed bracket, no same-zone avoidance.
+ * CUARTOS semifinal pairings: SEMIFINAL_1 = QF1 (1v8) winner vs QF4 (4v5)
+ * winner, SEMIFINAL_2 = QF2 (2v7) winner vs QF3 (3v6) winner. With the merit
+ * seeding this keeps seeds 1 and 2 on opposite halves.
  *
- * Seeding 1v8/2v7/3v6/4v5: SEMIFINAL_1 = QF1 winner vs QF4 winner,
- * SEMIFINAL_2 = QF2 winner vs QF3 winner. This is Andi's real bracket, which
- * pairs two zone-B winners in SEMIFINAL_2 (RG vs LM), so no avoidance is applied.
+ * No same-zone avoidance: after the 1v8 seeding a same-zone semi is possible
+ * and allowed.
  */
 function getCuartosSemifinalPairingsFromBack(
   q1w: string, q2w: string, q3w: string, q4w: string,
@@ -1839,8 +1841,9 @@ export async function resolveBestThird(
  * Only valid with exactly two tied thirds: the 1v1 desempate does not apply to
  * three (there the draw — resolveBestThird — is the only path). Creates the
  * DESEMPATE match between the two; when its result lands, reconcileAfterMatch
- * routes the winner into CUARTOS_2 (seed 7 vs B1) and the loser into REPECHAJE_1
- * against the remaining third, then finalizes the bracket.
+ * routes the winner into the bracket as the best third (seeded by merit) and
+ * the loser into REPECHAJE_1 against the remaining third, then finalizes the
+ * bracket.
  */
 export async function createBestThirdDesempate(
   etapaId: string,
@@ -2239,10 +2242,10 @@ async function reconcileAfterMatch(
         where: { id: etapaId },
         select: { bracketFormat: true },
       });
-      // CUARTOS: the desempate resolves the best THIRD (it advances to
-      // CUARTOS_2 as seed 7), not the best second. Route it through
+      // CUARTOS: the desempate resolves the best THIRD. Route it through
       // resolvedThirdId so the winner is not injected as a second-place team on
-      // a format that has no second-place slot.
+      // a format that has no second-place slot. The best third is then seeded
+      // by merit (not fixed to CUARTOS_2).
       const res =
         etapa?.bracketFormat === "CUARTOS"
           ? await finalizeBrackets(standings, etapaId, undefined, "CUARTOS", winnerId)

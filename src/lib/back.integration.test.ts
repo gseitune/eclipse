@@ -1186,10 +1186,12 @@ describe("CUARTOS format (integration)", () => {
     const byStage = (stage: string) => seeded.find((m) => m.stage === stage)!;
     assert.equal(byStage("REPECHAJE_1").teamAId, zoneB[2], "the repechaje plays B's third");
     assert.equal(byStage("REPECHAJE_1").teamBId, zoneC[2], "the repechaje plays C's third");
-    assert.equal(byStage("CUARTOS_2").teamBId, zoneA[2], "the best third (zone A) enters QF2");
     assert.equal(byStage("CUARTOS_1").teamBId, null, "QF1 waits for the repechaje winner");
-    assert.equal(byStage("CUARTOS_4").teamAId, zoneC[0], "QF4 is C1 vs C2");
-    assert.equal(byStage("CUARTOS_4").teamBId, zoneC[1], "QF4 is C1 vs C2");
+    assert.equal(byStage("CUARTOS_2").teamBId, zoneA[2], "the best third (zone A) is seed 7");
+    assert.equal(byStage("CUARTOS_3").teamAId, zoneC[0], "QF3 is C1 vs C2");
+    assert.equal(byStage("CUARTOS_3").teamBId, zoneC[1], "QF3 is C1 vs C2");
+    assert.equal(byStage("CUARTOS_4").teamAId, zoneA[1], "QF4 is A2 vs B2");
+    assert.equal(byStage("CUARTOS_4").teamBId, zoneB[1], "QF4 is A2 vs B2");
 
     await playStage("REPECHAJE_1");
     await playStage("CUARTOS_1");
@@ -1267,7 +1269,7 @@ describe("CUARTOS format (integration)", () => {
       name: "Simulacion Catorce",
       teams,
       bracketFormat: "CUARTOS",
-    });
+    }, { rng: () => 0 });
     assert.equal(etapa.matchCount, 26 + 9, "26 group matches + 9 bracket slots");
 
     const teamsByZone = await getTeamsByZone(etapa.id);
@@ -1277,9 +1279,9 @@ describe("CUARTOS format (integration)", () => {
       C: teamsByZone.C.map((t) => t.id),
     };
     assert.deepEqual(
-      [zoneTeams.A.length, zoneTeams.B.length, zoneTeams.C.length].sort(),
+      [zoneTeams.A.length, zoneTeams.B.length, zoneTeams.C.length],
       [4, 5, 5],
-      "14 teams split into 5/5/4",
+      "rng=()=>0 splits 14 teams into 4/5/5",
     );
 
     // Roster order inside each zone is the intended finishing order.
@@ -1333,17 +1335,21 @@ describe("CUARTOS format (integration)", () => {
       "the two thirds that are not the best one play the repechaje",
     );
     assert.equal(
-      byStage("CUARTOS_2").teamBId,
-      zoneTeams.A[2],
-      "the best third (zone A) is seed 7 next to B1",
+      byStage("CUARTOS_1").teamAId,
+      zoneTeams.B[0],
+      "QF1 is B1 (seed 1) vs the still-open repechaje winner",
     );
     assert.equal(
       byStage("CUARTOS_1").teamBId,
       null,
       "QF1 waits for the repechaje winner",
     );
-    assert.equal(byStage("CUARTOS_4").teamAId, zoneTeams.C[0], "QF4 is C1 vs C2");
-    assert.equal(byStage("CUARTOS_4").teamBId, zoneTeams.C[1], "QF4 is C1 vs C2");
+    assert.equal(byStage("CUARTOS_2").teamAId, zoneTeams.C[0], "QF2 is C1 vs A3");
+    assert.equal(byStage("CUARTOS_2").teamBId, zoneTeams.A[2], "QF2 is C1 vs A3");
+    assert.equal(byStage("CUARTOS_3").teamAId, zoneTeams.A[0], "QF3 is A1 vs A2");
+    assert.equal(byStage("CUARTOS_3").teamBId, zoneTeams.A[1], "QF3 is A1 vs A2");
+    assert.equal(byStage("CUARTOS_4").teamAId, zoneTeams.B[1], "QF4 is B2 vs C2");
+    assert.equal(byStage("CUARTOS_4").teamBId, zoneTeams.C[1], "QF4 is B2 vs C2");
 
     const playStage = async (stage: Stage) => {
       const pending = await prisma.match.findMany({
@@ -1384,7 +1390,7 @@ describe("CUARTOS format (integration)", () => {
     assert.equal(ranking.positions.length, 14, "every team gets a final position");
     assert.deepEqual(
       ranking.positions.slice(0, 4).map((p) => p.teamId),
-      [zoneTeams.A[0], zoneTeams.B[0], zoneTeams.C[0], zoneTeams.A[1]],
+      [zoneTeams.B[0], zoneTeams.C[0], zoneTeams.A[0], zoneTeams.B[1]],
       "champion, runner-up, bronze winner and fourth",
     );
     assert.deepEqual(
@@ -1504,10 +1510,13 @@ describe("CUARTOS format (integration)", () => {
     for (const qf of qfMatches) {
       assert.ok(qf.teamAId && qf.teamBId, `${qf.stage} has both teams`);
     }
-    const qf2 = qfMatches.find((m) => m.stage === "CUARTOS_2")!;
-    assert.ok(
-      qf2.teamAId === picked || qf2.teamBId === picked,
-      "the picked third (seed 7) is in CUARTOS_2",
+    const qfsWithPick = qfMatches.filter(
+      (m) => m.teamAId === picked || m.teamBId === picked,
+    );
+    assert.equal(
+      qfsWithPick.length,
+      1,
+      "the picked third enters exactly one quarterfinal, seeded by merit",
     );
     const qf1 = qfMatches.find((m) => m.stage === "CUARTOS_1")!;
     assert.ok(
@@ -1530,9 +1539,9 @@ describe("CUARTOS format (integration)", () => {
       assert.ok(semi.teamAId && semi.teamBId, `${semi.stage} has both teams`);
     }
 
-    // Fixed bracket (Andi's seeding): SEMIFINAL_1 = QF1 winner vs QF4 winner,
-    // SEMIFINAL_2 = QF2 winner vs QF3 winner. Same-zone semis are allowed —
-    // Andi's SEMIFINAL_2 was RG vs LM, both zone B.
+    // Semis: SEMIFINAL_1 = QF1 (1v8) winner vs QF4 (4v5) winner,
+    // SEMIFINAL_2 = QF2 (2v7) winner vs QF3 (3v6) winner. Same-zone semis are
+    // allowed.
     const qfWinners: Record<string, string> = {};
     for (const qf of qfMatches) {
       const played = await prisma.match.findUnique({

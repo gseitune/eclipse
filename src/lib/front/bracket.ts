@@ -147,9 +147,10 @@ export function groupBracketColumns(
  * yet would lose its boxes. It comes from a static spec that mirrors the
  * pairings the backend already uses:
  *
- *   cuartos   (brackets.ts:437-438, `getCuartosSemifinalPairings`)
- *             FINAL <- SF1, SF2 ; SF1 <- QF1, QF4 ; SF2 <- QF2, QF3 ; QF1's
- *             second slot <- REPECHAJE_1 winner
+ *   cuartos   (brackets.ts, `getCuartosSemifinalPairings`)
+ *             QF1 = 1v8, QF2 = 2v7, QF3 = 3v6, QF4 = 4v5 ; FINAL <- SF1, SF2 ;
+ *             SF1 <- QF1, QF4 ; SF2 <- QF2, QF3 ; QF1's second slot <-
+ *             REPECHAJE_1 winner
  *   repechaje (brackets.ts:369 / 401, `getRepechajePairings`)
  *             FINAL <- SF1, SF2 ; SF1 <- RE2 ; SF2 <- RE1
  *   standard  (brackets.ts:146-147 and 196-197)
@@ -181,8 +182,9 @@ const COLUMN_SLOTS: Record<
 > = {
   cuartos: {
     // Repechaje on top, then the cuartos in the order they feed the semis
-    // (SF1 <- QF1, QF4 ; SF2 <- QF2, QF3; brackets.ts:437-438), so the view can
-    // center each semi between the two cuartos that feed it.
+    // (SF1 <- QF1, QF4 ; SF2 <- QF2, QF3), so the view can center each semi
+    // between the two cuartos that feed it. QF1 = 1v8, QF4 = 4v5,
+    // QF2 = 2v7, QF3 = 3v6 (merit seeding).
     left: ["REPECHAJE_1", "CUARTOS_1", "CUARTOS_4", "CUARTOS_2", "CUARTOS_3"],
     middle: ["SEMIFINAL_1", "SEMIFINAL_2"],
     right: ["FINAL", "BRONZE"],

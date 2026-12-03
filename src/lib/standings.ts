@@ -97,8 +97,11 @@ function isDecidedGroupMatch(
 /**
  * Merit chain used for every zone position: more wins, then set difference,
  * then point difference, then points for. Never name, never id.
+ *
+ * Exported so the CUARTOS bracket can rank the eight qualifiers across zones
+ * with the same chain the zone table uses.
  */
-function compareMerit(a: StandingRow, b: StandingRow): number {
+export function compareStandingMerit(a: StandingRow, b: StandingRow): number {
   return (
     b.won - a.won ||
     b.setDiff - a.setDiff ||
@@ -108,7 +111,7 @@ function compareMerit(a: StandingRow, b: StandingRow): number {
 }
 
 function sameMerit(a: StandingRow, b: StandingRow): boolean {
-  return compareMerit(a, b) === 0;
+  return compareStandingMerit(a, b) === 0;
 }
 
 /**
@@ -286,7 +289,7 @@ export function computeZoneStandings(
   // Merit chain: wins → set diff → point diff → points for. A group that is
   // still tied goes to head-to-head (inside the zone only). Whatever survives
   // that stays unresolved: no position is ever decided by name or id.
-  const sorted = [...rows.values()].sort(compareMerit);
+  const sorted = [...rows.values()].sort(compareStandingMerit);
   let i = 0;
   while (i < sorted.length) {
     let j = i + 1;

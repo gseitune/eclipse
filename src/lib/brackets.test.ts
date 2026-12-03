@@ -189,12 +189,48 @@ describe("buildCuartosBrackets", () => {
       { stage: "REPECHAJE_1", teamAId: "b3", teamBId: "c3" },
       { stage: "CUARTOS_1", teamAId: "a1", teamBId: null },
       { stage: "CUARTOS_2", teamAId: "b1", teamBId: "a3" },
-      { stage: "CUARTOS_3", teamAId: "a2", teamBId: "b2" },
-      { stage: "CUARTOS_4", teamAId: "c1", teamBId: "c2" },
+      { stage: "CUARTOS_3", teamAId: "c1", teamBId: "c2" },
+      { stage: "CUARTOS_4", teamAId: "a2", teamBId: "b2" },
     ]);
   });
 
-  it("best 3rd wins (higher won vs top 2) advances directly to QF2 (seed 7 vs B1)", () => {
+  it("two undefeated zone champions land on opposite halves (regression)", () => {
+    // 12 teams, 4/4/4. A1 and C1 both finished 4-0; they are the top two by
+    // merit and must not meet before the final.
+    const standings = {
+      A: [row("a1", A, 4, 6), row("a2", A, 3, 2), row("a3", A, 1, -2), row("a4", A, 0, -6)],
+      B: [row("b1", B, 2, 1), row("b2", B, 1, 0), row("b3", B, 1, -1), row("b4", B, 0, -2)],
+      C: [row("c1", C, 4, 5), row("c2", C, 3, 3), row("c3", C, 2, 1), row("c4", C, 1, -3)],
+    };
+    standings.A[2].bestThirdStats = { won: 0, pointsFor: 30, pointsAgainst: 40, needsScores: false };
+    standings.B[2].bestThirdStats = { won: 0, pointsFor: 25, pointsAgainst: 40, needsScores: false };
+    standings.C[2].bestThirdStats = { won: 1, pointsFor: 40, pointsAgainst: 30, needsScores: false };
+    const { pairings, missing } = buildCuartosBrackets(standings);
+    assert.deepEqual(missing, []);
+    assert.deepEqual(pairings, [
+      { stage: "REPECHAJE_1", teamAId: "a3", teamBId: "b3" },
+      { stage: "CUARTOS_1", teamAId: "a1", teamBId: null },
+      { stage: "CUARTOS_2", teamAId: "c1", teamBId: "b2" },
+      { stage: "CUARTOS_3", teamAId: "c2", teamBId: "c3" },
+      { stage: "CUARTOS_4", teamAId: "a2", teamBId: "b1" },
+    ]);
+    const qfOf = (teamId: string) =>
+      pairings.find(
+        (p) =>
+          p.stage.startsWith("CUARTOS_") &&
+          (p.teamAId === teamId || p.teamBId === teamId),
+      )!.stage;
+    // SF1 <- QF1 + QF4 ; SF2 <- QF2 + QF3.
+    const half = (stage: string) =>
+      stage === "CUARTOS_1" || stage === "CUARTOS_4" ? "top" : "bottom";
+    assert.notEqual(
+      half(qfOf("a1")),
+      half(qfOf("c1")),
+      "the two 4-0 champions cannot meet before the final",
+    );
+  });
+
+  it("best 3rd is seeded by merit, not fixed to the 2v7 quarter", () => {
     const standings = {
       A: [row("a1", A, 5, 8), row("a2", A, 4, 5), row("a3", A, 4, 3), row("a4", A, 0, -5)],
       B: [row("b1", B, 5, 7), row("b2", B, 4, 3), row("b3", B, 2, 1), row("b4", B, 0, -6)],
@@ -205,20 +241,17 @@ describe("buildCuartosBrackets", () => {
     standings.C[2].bestThirdStats = { won: 0, pointsFor: 23, pointsAgainst: 43, needsScores: false };
     const { pairings, missing } = buildCuartosBrackets(standings);
     assert.deepEqual(missing, []);
-    const re1 = pairings.find((p) => p.stage === "REPECHAJE_1");
-    assert.ok(re1);
-    assert.ok(
-      (re1.teamAId === "b3" && re1.teamBId === "c3") ||
-      (re1.teamAId === "c3" && re1.teamBId === "b3"),
-      "RE1 has the two losing thirds (b3 and c3)",
-    );
+    assert.deepEqual(pairings, [
+      { stage: "REPECHAJE_1", teamAId: "b3", teamBId: "c3" },
+      { stage: "CUARTOS_1", teamAId: "a1", teamBId: null },
+      { stage: "CUARTOS_2", teamAId: "b1", teamBId: "c2" },
+      { stage: "CUARTOS_3", teamAId: "c1", teamBId: "a3" },
+      { stage: "CUARTOS_4", teamAId: "a2", teamBId: "b2" },
+    ]);
     const qf2 = pairings.find((p) => p.stage === "CUARTOS_2");
-    assert.ok(qf2 && qf2.teamBId === "a3", "the best 3rd (a3) is seed 7 in CUARTOS_2 vs B1");
-    const qf1 = pairings.find((p) => p.stage === "CUARTOS_1");
-    assert.ok(
-      qf1 && qf1.teamAId === "a1" && qf1.teamBId === null,
-      "CUARTOS_1 is A1 vs the still-open RE1 winner",
-    );
+    assert.ok(qf2 && qf2.teamBId === "c2", "seed 7 is the weakest qualifier by merit");
+    const qf3 = pairings.find((p) => p.stage === "CUARTOS_3");
+    assert.ok(qf3 && qf3.teamBId === "a3", "the best 3rd is seed 6 by merit");
   });
 
   it("reports best_third_tie when two thirds tie to the end of the points chain", () => {
@@ -259,8 +292,8 @@ describe("buildCuartosBrackets", () => {
       { stage: "REPECHAJE_1", teamAId: "b3", teamBId: "c3" },
       { stage: "CUARTOS_1", teamAId: "a1", teamBId: null },
       { stage: "CUARTOS_2", teamAId: "b1", teamBId: "a3" },
-      { stage: "CUARTOS_3", teamAId: "a2", teamBId: "b2" },
-      { stage: "CUARTOS_4", teamAId: "c1", teamBId: "c2" },
+      { stage: "CUARTOS_3", teamAId: "c1", teamBId: "c2" },
+      { stage: "CUARTOS_4", teamAId: "a2", teamBId: "b2" },
     ]);
   });
 
@@ -402,17 +435,16 @@ describe("buildCuartosBrackets with an organizer-resolved best third", () => {
       ["a3", "c3"],
       "repechage holds the two thirds that were not picked",
     );
-    assert.ok(
-      result.pairings.every((p) => {
-        if (p.stage !== "CUARTOS_1" && p.stage !== "CUARTOS_3" && p.stage !== "CUARTOS_4") {
-          return true;
-        }
-        return p.teamAId !== "b3" && p.teamBId !== "b3";
-      }),
-      "the picked third only enters at CUARTOS_2 (seed 7)",
+    const qfsWithPick = result.pairings.filter(
+      (p) =>
+        p.stage.startsWith("CUARTOS_") &&
+        (p.teamAId === "b3" || p.teamBId === "b3"),
     );
-    const qf2 = result.pairings.find((p) => p.stage === "CUARTOS_2");
-    assert.ok(qf2 && qf2.teamBId === "b3", "the picked third is seed 7 in CUARTOS_2 vs B1");
+    assert.equal(
+      qfsWithPick.length,
+      1,
+      "the picked third enters exactly one quarterfinal, seeded by merit",
+    );
   });
 });
 describe("unresolved zone ties", () => {
@@ -485,8 +517,8 @@ describe("buildCuartosBrackets with 13-15 teams", () => {
       { stage: "REPECHAJE_1", teamAId: "b3", teamBId: "c3" },
       { stage: "CUARTOS_1", teamAId: "a1", teamBId: null },
       { stage: "CUARTOS_2", teamAId: "b1", teamBId: "a3" },
-      { stage: "CUARTOS_3", teamAId: "a2", teamBId: "b2" },
-      { stage: "CUARTOS_4", teamAId: "c1", teamBId: "c2" },
+      { stage: "CUARTOS_3", teamAId: "c1", teamBId: "c2" },
+      { stage: "CUARTOS_4", teamAId: "a2", teamBId: "b2" },
     ]);
   });
 

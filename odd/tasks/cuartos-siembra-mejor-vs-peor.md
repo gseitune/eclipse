@@ -1,5 +1,10 @@
 # Feature: cuartos-siembra-mejor-vs-peor — siembra 1v8/2v7/3v6/4v5 en cuartos
 
+> **SUPERSEDIDO 03/12/2026** por `odd/tasks/cuartos-siembra-merito.md`: el orden
+> `[A1, B1, C1, A2, B2, C2, mejor3, RE]` era por zona, no por mérito. La siembra
+> ahora rankea los 7 clasificados por mérito y deja el ganador del repechaje como
+> seed 8.
+
 ## Objective
 Alinear los cruces del formato CUARTOS (3 zonas, 11-12 equipos) con el torneo real
 que armó Andi en su planilla: siembra clasica 1v8 / 2v7 / 3v6 / 4v5 sobre el orden

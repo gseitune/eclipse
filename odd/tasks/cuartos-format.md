@@ -30,6 +30,13 @@ y eliminatorias con repechaje de terceros → cuartos → semis → final + bron
 > zona": Andi tiene una semi de misma zona (RG vs LM, ambas de B). Esto supersede los cruces
 > y la cadena de llenado descritos en los puntos 3 y 4 de abajo.
 > Implementado en la feature `odd/tasks/cuartos-siembra-mejor-vs-peor.md`.
+>
+> **SUPERSEDIDO 03/12/2026**: la siembra ahora es **por mérito** (feature
+> `odd/tasks/cuartos-siembra-merito.md`). El orden de clasificados ya no es el orden de
+> seeds: los 7 clasificados conocidos se rankean por `won → setDiff → pointDiff →
+> pointsFor` y el ganador del repechaje es el seed 8. Cruces: `CUARTOS_1` = 1v8,
+> `CUARTOS_2` = 2v7, `CUARTOS_3` = 3v6, `CUARTOS_4` = 4v5. Semis Q1+Q4 / Q2+Q3, que ahora
+> son (1/8 vs 4/5) y (2/7 vs 3/6): los seeds 1 y 2 no se cruzan antes de la final.
 
 ## Problem / Why
 La Etapa 6 (27/09) usa un formato nuevo que el bracket engine actual (STANDARD/REPECHAJE) no soporta:

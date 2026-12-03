@@ -1,5 +1,5 @@
 import type { Zone } from "../generated/prisma/client";
-import type { BestThirdStats, StandingRow } from "./standings";
+import { compareStandingMerit, type BestThirdStats, type StandingRow } from "./standings";
 
 /**
  * Automatic eliminatories (ELIMINATORIAS AUTOMÁTICAS).
@@ -351,7 +351,14 @@ export function selectBestThird(
 /** Biggest roster a CUARTOS etapa accepts (one-day single-court fixture). */
 export const CUARTOS_MAX_TEAMS = 15;
 
-/** Build CUARTOS bracket pairings for a 3-zone tournament (9–15 teams). */
+/**
+ * Build CUARTOS bracket pairings for a 3-zone tournament (9–15 teams).
+ *
+ * The eight qualifiers are seeded 1..8 by merit (S1): the same chain the zone
+ * table uses (wins → setDiff → pointDiff → pointsFor), with the repechaje
+ * winner fixed as seed 8. The classic 1v8 / 2v7 / 3v6 / 4v5 then keeps seeds 1
+ * and 2 on opposite halves, so they can only meet in the final.
+ */
 export function buildCuartosBrackets(
   standings: StandingsByZone,
   options: BuildBracketsOptions = {},
@@ -384,12 +391,6 @@ export function buildCuartosBrackets(
   if (!a3 || !b3 || !c3) missing.push("Zone third missing");
   if (missing.length > 0) return { pairings: [], missing };
 
-  // Seeds 4-6 never change: A2 vs B2 and C1 vs C2 (Andi's 3v6/4v5).
-  const lowerHalf: BracketPairing[] = [
-    { stage: "CUARTOS_3", teamAId: a2!.teamId, teamBId: b2!.teamId },
-    { stage: "CUARTOS_4", teamAId: c1!.teamId, teamBId: c2!.teamId },
-  ];
-
   const bestThird = selectBestThird(standings);
   if (!options.resolvedThirdId && bestThird?.kind === "blocked") {
     return {
@@ -406,25 +407,38 @@ export function buildCuartosBrackets(
     options.resolvedThirdId ??
     (bestThird?.kind === "direct" ? bestThird.teamId : null);
 
-  // Identify the two losing thirds (for REPECHAJE_1)
+  // Identify the two losing thirds (for REPECHAJE_1) and the row of the best
+  // third, which now needs its full stats to be seeded by merit.
   const allThirds = [a3!, b3!, c3!].filter((r): r is StandingRow => r !== undefined);
+  const bestThirdRow = allThirds.find((r) => r.teamId === bestThirdId) ?? null;
+  if (!bestThirdRow) {
+    return { pairings: [], missing: ["Best third"] };
+  }
   const losingThirds = allThirds.filter((r) => r.teamId !== bestThirdId);
 
-  // Andi's seeding (1v8 / 2v7 / 3v6 / 4v5) over the qualifier order
-  // [A1, B1, C1, A2, B2, C2, best 3rd, RE1 winner]:
-  //   CUARTOS_1 = seed1 vs seed8 = A1 vs RE1 winner (teamB filled later)
-  //   CUARTOS_2 = seed2 vs seed7 = B1 vs best 3rd
-  //   CUARTOS_3 = seed4 vs seed5 = A2 vs B2
-  //   CUARTOS_4 = seed3 vs seed6 = C1 vs C2
+  // S1: seed the seven known qualifiers by merit. The repechaje winner is seed 8
+  // and lands in CUARTOS_1 once REPECHAJE_1 is played. A total merit tie keeps
+  // the qualification order (A1, B1, C1, A2, B2, C2, best third) as a stable
+  // placement rule, never as a sporting tiebreak.
+  const ranked = [a1!, b1!, c1!, a2!, b2!, c2!, bestThirdRow].sort(
+    compareStandingMerit,
+  );
+
+  // S2: 1v8 / 2v7 / 3v6 / 4v5 over the merit order.
+  //   CUARTOS_1 = seed1 vs seed8 = ranked[0] vs RE1 winner (teamB filled later)
+  //   CUARTOS_2 = seed2 vs seed7
+  //   CUARTOS_3 = seed3 vs seed6
+  //   CUARTOS_4 = seed4 vs seed5
   //
   // This is the same rule for 9 and for 15 teams: with zones of five the
   // fixture is bigger, the bracket is not.
   return {
     pairings: [
       { stage: "REPECHAJE_1", teamAId: losingThirds[0]!.teamId, teamBId: losingThirds[1]!.teamId },
-      { stage: "CUARTOS_1", teamAId: a1!.teamId, teamBId: null },
-      { stage: "CUARTOS_2", teamAId: b1!.teamId, teamBId: bestThirdId! },
-      ...lowerHalf,
+      { stage: "CUARTOS_1", teamAId: ranked[0]!.teamId, teamBId: null },
+      { stage: "CUARTOS_2", teamAId: ranked[1]!.teamId, teamBId: ranked[6]!.teamId },
+      { stage: "CUARTOS_3", teamAId: ranked[2]!.teamId, teamBId: ranked[5]!.teamId },
+      { stage: "CUARTOS_4", teamAId: ranked[3]!.teamId, teamBId: ranked[4]!.teamId },
     ],
     missing: [],
   };
@@ -495,15 +509,15 @@ function nextRoundPairingsCuartos(
   const semi1Winner = completed["SEMIFINAL_1"];
   const semi2Winner = completed["SEMIFINAL_2"];
 
-  // RE1 result → fill CUARTOS_1 (A1 vs RE1 winner). The A1 side is already set
-  // at finalize; here only the RE1 winner side is missing, so this is completed
-  // in fillDescendantMatches (which owns the CUARTOS_1 lookup).
+  // RE1 result → fill CUARTOS_1 (seed 1 vs RE1 winner). The seed-1 side is
+  // already set at finalize; here only the RE1 winner side is missing, so this
+  // is completed in fillDescendantMatches (which owns the CUARTOS_1 lookup).
   if (re1Winner && !q1Winner) {
     return [];
   }
 
-  // All 4 QFs have winners → fill SEMIFINAL_1/SEMIFINAL_2 (fixed bracket:
-  // QF1 vs QF4, QF2 vs QF3 — Andi's bracket, no same-zone avoidance).
+  // All 4 QFs have winners → fill SEMIFINAL_1/SEMIFINAL_2 (bracket:
+  // QF1 (1v8) vs QF4 (4v5), QF2 (2v7) vs QF3 (3v6); no same-zone avoidance).
   if (q1Winner && q2Winner && q3Winner && q4Winner && !semi1Winner && !semi2Winner) {
     return getCuartosSemifinalPairings(q1Winner, q2Winner, q3Winner, q4Winner);
   }
@@ -517,11 +531,12 @@ function nextRoundPairingsCuartos(
 }
 
 /**
- * Fixed CUARTOS semifinal pairings (Andi's bracket): seed1v8 winner vs seed4v5
- * winner in SEMIFINAL_1, seed2v7 winner vs seed3v6 winner in SEMIFINAL_2.
+ * CUARTOS semifinal pairings: seed1v8 winner vs seed4v5 winner in
+ * SEMIFINAL_1, seed2v7 winner vs seed3v6 winner in SEMIFINAL_2. With the merit
+ * seeding (S1) this keeps seeds 1 and 2 on opposite halves.
  *
- * No same-zone avoidance: with the 1v8 seeding a B1-vs-B2 semi is not just
- * possible but expected (Andi's semifinal_2 was RG vs LM, both zone B).
+ * No same-zone avoidance: after the 1v8 seeding a same-zone semi is possible
+ * and allowed.
  */
 function getCuartosSemifinalPairings(
   q1w: string, q2w: string, q3w: string, q4w: string,
