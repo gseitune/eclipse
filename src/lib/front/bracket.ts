@@ -228,6 +228,46 @@ function indexByStage(brackets: MatchPublic[]): Map<Stage, MatchPublic> {
   return byStage;
 }
 
+/** Standard Q1+Q4 / Q2+Q3 order, used until the real pairing can be derived. */
+const CUARTOS_DEFAULT_QF_ORDER: Stage[] = COLUMN_SLOTS.cuartos.left.filter(
+  (stage) => stage !== "REPECHAJE_1",
+);
+
+/**
+ * QF order derived from the real semifinal pairings.
+ *
+ * A manually re-paired bracket does not follow Q1+Q4 / Q2+Q3 (Andi's Etapa 8
+ * was Q3+Q4 / Q1+Q2). Once both semis have their two teams and every quarter
+ * has a winner, group the quarters by the semi each winner feeds and put the
+ * SF1 feeders on top. Returns null while the pairing cannot be derived, so the
+ * caller falls back to the standard order and keeps the skeleton.
+ */
+function cuartosQfOrder(brackets: MatchPublic[]): Stage[] | null {
+  const byStage = indexByStage(brackets);
+  const ids = (m: MatchPublic | undefined): string[] =>
+    m ? [m.teamAId, m.teamBId].filter((id): id is string => id != null) : [];
+  const sf1Ids = new Set(ids(byStage.get("SEMIFINAL_1")));
+  const sf2Ids = new Set(ids(byStage.get("SEMIFINAL_2")));
+  if (sf1Ids.size !== 2 || sf2Ids.size !== 2) return null;
+
+  const top: Stage[] = [];
+  const bottom: Stage[] = [];
+  for (const stage of [
+    "CUARTOS_1",
+    "CUARTOS_2",
+    "CUARTOS_3",
+    "CUARTOS_4",
+  ] as Stage[]) {
+    const winner = byStage.get(stage)?.winnerId;
+    if (!winner) return null;
+    if (sf1Ids.has(winner)) top.push(stage);
+    else if (sf2Ids.has(winner)) bottom.push(stage);
+    else return null;
+  }
+  if (top.length !== 2 || bottom.length !== 2) return null;
+  return [...top, ...bottom];
+}
+
 /**
  * Every slot of every column, in display order. Slots stay in the result even
  * when the payload has no row for them, so the bracket keeps its shape.
@@ -238,9 +278,17 @@ export function buildBracketColumns(brackets: MatchPublic[]): BracketColumns {
   const slots = (stages: Stage[]): BracketSlot[] =>
     stages.map((stage) => ({ stage, match: byStage.get(stage) ?? null }));
 
+  const leftStages: Stage[] =
+    mode === "cuartos"
+      ? [
+          "REPECHAJE_1",
+          ...(cuartosQfOrder(brackets) ?? CUARTOS_DEFAULT_QF_ORDER),
+        ]
+      : COLUMN_SLOTS[mode].left;
+
   return {
     mode,
-    left: slots(COLUMN_SLOTS[mode].left),
+    left: slots(leftStages),
     middle: slots(COLUMN_SLOTS[mode].middle),
     right: slots(COLUMN_SLOTS[mode].right),
   };

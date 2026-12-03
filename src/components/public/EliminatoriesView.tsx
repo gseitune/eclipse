@@ -270,17 +270,19 @@ export function EliminatoriesView({
     return <NoticeBox>Generando cuadro…</NoticeBox>;
   }
 
-  // Cuartos: cada semi se dibuja entre los dos cuartos que la alimentan
-  // (SF1 <- QF1, QF4 ; SF2 <- QF2, QF3). El repechaje entra a QF1, así que va
-  // arriba con su propia línea.
+  // Cuartos: cada semi se dibuja entre los dos cuartos que la alimentan. El
+  // orden de `columns.left` ya viene agrupado por semi (SF1 arriba), incluso
+  // cuando el cuadro se rearmó a mano. El repechaje entra a QF1 y va arriba
+  // con su propia línea.
   if (columns.mode === "cuartos") {
-    const qf1 = byStage("CUARTOS_1");
-    const qf4 = byStage("CUARTOS_4");
-    const qf2 = byStage("CUARTOS_2");
-    const qf3 = byStage("CUARTOS_3");
     const repe = byStage("REPECHAJE_1");
+    // `columns.left` is already ordered so the two quarters that feed
+    // SEMIFINAL_1 are on top (front/bracket.ts derives it from the real semis).
+    const qfSlots = columns.left.filter((slot) =>
+      slot.stage.startsWith("CUARTOS_"),
+    );
 
-    if (!qf1 || !qf2 || !qf3 || !qf4) {
+    if (qfSlots.length !== 4) {
       return <NoticeBox>Generando cuadro…</NoticeBox>;
     }
 
@@ -302,7 +304,7 @@ export function EliminatoriesView({
             mismo ancho en el celular en vez de partirse en dos mitades. */}
         <div className="flex items-stretch">
           <div className="grid min-w-0 flex-1 grid-rows-4 gap-2">
-            {[qf1, qf4, qf2, qf3].map((slot) => (
+            {qfSlots.map((slot) => (
               <div key={slot.stage} className="flex items-center">
                 <SlotView slot={slot} liveIds={liveIds} showLabel />
               </div>

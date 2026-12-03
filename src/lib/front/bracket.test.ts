@@ -254,6 +254,51 @@ describe("buildBracketColumns", () => {
     ]);
   });
 
+  it("cuartos: derives the quarter order from a manually re-paired bracket", () => {
+    // Andi's Etapa 8: SF1 = Q3+Q4, SF2 = Q1+Q2. The top half must show Q3/Q4.
+    const played: MatchPublic[] = [
+      mk("REPECHAJE_1"),
+      match("CUARTOS_1", { teamAId: "mateo", teamBId: "mati", winnerId: "mateo" }),
+      match("CUARTOS_2", { teamAId: "yuliano", teamBId: "ariel", winnerId: "yuliano" }),
+      match("CUARTOS_3", { teamAId: "seba", teamBId: "gaston", winnerId: "seba" }),
+      match("CUARTOS_4", { teamAId: "santi", teamBId: "gus", winnerId: "santi" }),
+      match("SEMIFINAL_1", { teamAId: "seba", teamBId: "santi" }),
+      match("SEMIFINAL_2", { teamAId: "yuliano", teamBId: "mateo" }),
+      mk("BRONZE"),
+      mk("FINAL"),
+    ];
+    const columns = buildBracketColumns(played);
+    assert.deepEqual(stagesOf(columns.left), [
+      "REPECHAJE_1",
+      "CUARTOS_3",
+      "CUARTOS_4",
+      "CUARTOS_1",
+      "CUARTOS_2",
+    ]);
+  });
+
+  it("cuartos: keeps Q1/Q4 + Q2/Q3 when the semis use the standard pairing", () => {
+    const played: MatchPublic[] = [
+      mk("REPECHAJE_1"),
+      match("CUARTOS_1", { teamAId: "a", teamBId: "b", winnerId: "a" }),
+      match("CUARTOS_2", { teamAId: "c", teamBId: "d", winnerId: "c" }),
+      match("CUARTOS_3", { teamAId: "e", teamBId: "f", winnerId: "e" }),
+      match("CUARTOS_4", { teamAId: "g", teamBId: "h", winnerId: "g" }),
+      match("SEMIFINAL_1", { teamAId: "a", teamBId: "g" }),
+      match("SEMIFINAL_2", { teamAId: "c", teamBId: "e" }),
+      mk("BRONZE"),
+      mk("FINAL"),
+    ];
+    const columns = buildBracketColumns(played);
+    assert.deepEqual(stagesOf(columns.left), [
+      "REPECHAJE_1",
+      "CUARTOS_1",
+      "CUARTOS_4",
+      "CUARTOS_2",
+      "CUARTOS_3",
+    ]);
+  });
+
   it("cuartos: semis go in the middle column", () => {
     const columns = buildBracketColumns(cuartosPayload());
     assert.deepEqual(stagesOf(columns.middle), ["SEMIFINAL_1", "SEMIFINAL_2"]);
